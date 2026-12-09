@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Roses | Luxury Dresses</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">Red <span>Roses</span></div>
+    <div class="right-controls">
+      <button class="icon-btn" onclick="openAuthModal()" id="userBtn">👤 Sign In / Account</button>
+      <button class="icon-btn" onclick="openCartModal()">🛍️ Cart (<span id="cartCount">0</span>)</button>
+      <button class="hamburger" onclick="toggleDrawer()" title="Categories">☰</button>
+    </div>
+  </header>
+
+  <!-- Right Drawer Menu (3 Lines) -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h3>Dress Sections</h3>
+      <button class="close-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+    <button class="nav-link active" onclick="filterCategory('new', this)">✨ What's New</button>
+    <button class="nav-link" onclick="filterCategory('all', this)">👗 All Dresses</button>
+    <button class="nav-link" onclick="filterCategory('Formal', this)">🥂 Formal (1000 EGP)</button>
+    <button class="nav-link" onclick="filterCategory('Maxi', this)">🌹 Maxi (800 EGP)</button>
+    <button class="nav-link" onclick="filterCategory('Short', this)">💃 Short (700 EGP)</button>
+  </aside>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <span class="hero-badge">New Collection 2026</span>
+    <h1>Midnight & Crimson Elegance</h1>
+    <p>Discover Red Roses exclusive evening, formal, maxi, and short dresses crafted for unforgettable nights.</p>
+  </section>
+
+  <!-- Main Product Display -->
+  <main class="container">
+    <h2 class="section-title" id="sectionHeading">What's New</h2>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <!-- Auth Modal (Sign In / Create Account / Guest) -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Account & Checkout Options</h3>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAuthTab('signin', this)">Sign In</button>
+        <button class="tab-btn" onclick="switchAuthTab('signup', this)">Create Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signinForm" onsubmit="handleAuth(event, 'Signed in')">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleAuth(event, 'Account created')">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signupName" required placeholder="Nourhan Ahmed" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" required placeholder="Create password" />
+        </div>
+        <button type="submit" class="btn-primary full-width">Create Account</button>
+      </form>
+
+      <div class="guest-box">
+        <p>Don't want to register right now?</p>
+        <button class="icon-btn full-width center-btn" onclick="continueAsGuest()">Continue & Order as Guest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Modal (Billing, Shipping & Fees) -->
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Your Bag & Checkout</h3>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+
+      <div id="cartItemsContainer"></div>
+
+      <!-- Price Breakdown with Shipping Fee -->
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span><span id="cartSubtotal">0</span> EGP</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping Fee:</span>
+          <span><span id="shippingFeeDisplay">0</span> EGP</span>
+        </div>
+        <div class="total-bar">
+          <span>Total Amount:</span>
+          <span><span id="cartTotal">0</span> EGP</span>
+        </div>
+      </div>
+
+      <form onsubmit="placeOrder(event)">
+        <div class="section-divider">Checkout Mode</div>
+        <div class="form-group">
+          <select id="checkoutMode">
+            <option value="Guest">Order as Guest</option>
+            <option value="Member">Order with Signed-In Account</option>
+          </select>
+        </div>
+
+        <div class="section-divider">Shipping Information</div>
+        <div class="form-group">
+          <label>Recipient Full Name</label>
+          <input type="text" id="shipName" required placeholder="Full Name" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" required placeholder="010xxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>Governorate / City (Determines Shipping Fee)</label>
+          <select id="citySelect" onchange="updateCartUI()">
+            <option value="50">Cairo & Giza (50 EGP)</option>
+            <option value="65">Alexandria (65 EGP)</option>
+            <option value="85">Other Governorates (85 EGP)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Street & Building Details</label>
+          <input type="text" required placeholder="Street name, building, apartment..." />
+        </div>
+
+        <div class="section-divider">Billing Information</div>
+        <div class="form-group">
+          <label>Billing Address</label>
+          <input type="text" required placeholder="Same as shipping or different address" />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select>
+            <option>Cash on Delivery (COD)</option>
+            <option>Credit / Debit Card</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary full-width margin-top">Confirm Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
